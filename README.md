@@ -65,7 +65,8 @@ drush pm:install commerce_swiss_qr
 5. If other invoices are paid into the same account, set the start of the
    payment reference. Some banks give you a customer number to use there.
 
-When the money arrives, open the payments of the order and choose "Receive".
+When the money arrives, open the payments of the order and choose "Confirm
+payment".
 
 Keep the IBAN out of exported configuration if your repository is public: set
 it in `settings.php` with a configuration override.

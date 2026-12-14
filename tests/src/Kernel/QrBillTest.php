@@ -423,6 +423,9 @@ final class QrBillTest extends OrderKernelTestBase {
     $order = $this->order();
     $plugin = PaymentGateway::load('qr_bill')?->getPlugin();
     $this->assertInstanceOf(ManualPaymentGatewayInterface::class, $plugin);
+    $operation = $plugin->buildPaymentOperations($this->payment())['receive'];
+    $this->assertTrue($operation['access']);
+    $this->assertSame('Confirm payment', (string) $operation['title']);
     $plugin->receivePayment($this->payment());
     // Commerce updates the order at the end of the request.
     $this->container->get('commerce_payment.order_updater')->updateOrders();
@@ -463,6 +466,7 @@ final class QrBillTest extends OrderKernelTestBase {
     $this->assertGreaterThan(35, $report['additions']);
     $context = ['context' => 'QR-bill', 'langcode' => 'fr'];
     $this->assertSame('Reste à payer', (string) new TranslatableMarkup('Left to pay', [], $context));
+    $this->assertSame('Confirmer le paiement', (string) new TranslatableMarkup('Confirm payment', [], $context));
     $this->assertSame('Payable dans les 30 jours.', (string) new PluralTranslatableMarkup(30, 'Payable within one day.', 'Payable within @count days.', [], $context));
   }
 

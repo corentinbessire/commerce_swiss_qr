@@ -161,3 +161,7 @@ msgstr "Votre commande n° @number est confirmée. Voici sa facture : payez-la a
 msgctxt "QR-bill"
 msgid "Days to pay: @count"
 msgstr "Délai de paiement en jours : @count"
+
+msgctxt "QR-bill"
+msgid "Confirm payment"
+msgstr "Confirmer le paiement"
