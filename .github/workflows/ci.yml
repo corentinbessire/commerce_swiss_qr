@@ -1,0 +1,93 @@
+name: CI
+
+# Builds plain Drupal sites, the oldest core supported and the latest, installs
+# this branch into them as a Composer package, then runs tests/ci.sh (PHPCS,
+# PHPStan and kernel tests).
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+    paths-ignore:
+      - '**.md'
+      - LICENSE*
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+  PHP_VERSION: '8.4'
+
+jobs:
+  ci:
+    name: Lint and tests (Drupal ${{ matrix.core }})
+    if: ${{ !github.event.pull_request.draft }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        core: ['11.3', '11.5']
+    services:
+      mysql:
+        image: mariadb:10.11
+        env:
+          MYSQL_ROOT_PASSWORD: root
+          MYSQL_DATABASE: drupal
+        ports:
+          - 3306:3306
+        options: --health-cmd="mariadb-admin ping" --health-interval=10s --health-timeout=5s --health-retries=3
+    env:
+      SIMPLETEST_DB: mysql://root:root@127.0.0.1:3306/drupal
+      SIMPLETEST_BASE_URL: http://localhost
+    steps:
+      - name: Checkout the module
+        uses: actions/checkout@v7
+        with:
+          path: package
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ env.PHP_VERSION }}
+          extensions: bcmath, dom, curl, gd, intl, libxml, mbstring, mysql, pdo, pdo_mysql, zip
+          coverage: none
+
+      - name: Cache Composer downloads
+        uses: actions/cache@v6
+        with:
+          path: ~/.cache/composer/files
+          key: ${{ runner.os }}-composer-${{ matrix.core }}-${{ hashFiles('package/composer.json') }}
+          restore-keys: ${{ runner.os }}-composer-
+
+      - name: Build a Drupal site
+        run: |
+          composer create-project drupal/recommended-project:~${{ matrix.core }}.0 site \
+            --no-interaction --no-progress --no-install
+          cd site
+          composer config allow-plugins.phpstan/extension-installer true
+          composer config allow-plugins.dealerdirect/phpcodesniffer-composer-installer true
+          # -W: the project's lock pins packages (sebastian/diff) newer than
+          # core-dev's PHPUnit accepts.
+          composer require --dev -W --no-progress --no-interaction \
+            drupal/core-dev:~${{ matrix.core }}.0 \
+            mglaman/phpstan-drupal phpstan/extension-installer \
+            drupal/coder drush/drush
+
+      - name: Require this branch
+        working-directory: site
+        run: |
+          composer config repositories.commerce_swiss_qr \
+            '{"type": "path", "url": "../package", "options": {"symlink": false, "versions": {"drupal/commerce_swiss_qr": "dev-ci"}}}'
+          composer require drupal/commerce_swiss_qr:dev-ci \
+            --no-progress --no-interaction
+          test -f web/modules/contrib/commerce_swiss_qr/commerce_swiss_qr.info.yml
+
+      - name: Lint
+        run: bash package/tests/ci.sh site lint
+
+      - name: Kernel tests
+        if: ${{ !cancelled() }}
+        run: bash package/tests/ci.sh site test

@@ -1,0 +1,22 @@
+commerce_payment.commerce_payment_gateway.plugin.commerce_swiss_qr:
+  type: commerce_payment.commerce_payment_gateway.plugin.manual
+  label: 'Swiss QR-bill'
+  mapping:
+    iban:
+      type: string
+      label: 'IBAN or QR-IBAN'
+    vat_number:
+      type: string
+      label: 'VAT number'
+    payment_delay:
+      type: integer
+      label: 'Payment delay in days'
+    available_from:
+      type: string
+      label: 'When the invoice is issued'
+    reference_prefix:
+      type: string
+      label: 'Start of the payment reference'
+    send_when_validated:
+      type: boolean
+      label: 'Send the invoice when the order is validated'

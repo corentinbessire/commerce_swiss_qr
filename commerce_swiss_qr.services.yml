@@ -1,0 +1,31 @@
+services:
+  _defaults:
+    autowire: true
+  commerce_swiss_qr.invoice_builder:
+    class: Drupal\commerce_swiss_qr\Invoice\InvoiceBuilder
+  Drupal\commerce_swiss_qr\Invoice\InvoiceBuilderInterface: '@commerce_swiss_qr.invoice_builder'
+  commerce_swiss_qr.invoice_pdf:
+    class: Drupal\commerce_swiss_qr\Pdf\InvoicePdf
+    arguments:
+      $currencyFormatter: '@commerce_price.currency_formatter'
+      $transliteration: '@transliteration'
+  Drupal\commerce_swiss_qr\Pdf\InvoicePdfInterface: '@commerce_swiss_qr.invoice_pdf'
+  commerce_swiss_qr.desk:
+    class: Drupal\commerce_swiss_qr\InvoiceDesk
+  Drupal\commerce_swiss_qr\InvoiceDeskInterface: '@commerce_swiss_qr.desk'
+  commerce_swiss_qr.reference_generator:
+    class: Drupal\commerce_swiss_qr\Reference\ReferenceGenerator
+  Drupal\commerce_swiss_qr\Reference\ReferenceGeneratorInterface: '@commerce_swiss_qr.reference_generator'
+  commerce_swiss_qr.invoice_mail:
+    class: Drupal\commerce_swiss_qr\Mail\InvoiceMail
+    arguments:
+      $mailHandler: '@commerce.mail_handler'
+  Drupal\commerce_swiss_qr\Mail\InvoiceMailInterface: '@commerce_swiss_qr.invoice_mail'
+  commerce_swiss_qr.validated_order:
+    class: Drupal\commerce_swiss_qr\EventSubscriber\ValidatedOrderSubscriber
+    tags:
+      - { name: event_subscriber }
+  commerce_swiss_qr.gateway_filter:
+    class: Drupal\commerce_swiss_qr\EventSubscriber\CurrencyGatewayFilter
+    tags:
+      - { name: event_subscriber }

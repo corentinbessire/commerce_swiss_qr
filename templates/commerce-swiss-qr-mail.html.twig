@@ -1,0 +1,16 @@
+{#
+/**
+ * @file
+ * The e-mail that brings the invoice once the shop has validated the order.
+ *
+ * Available variables:
+ * - order: The order.
+ * - url: The download link, for mail systems that send no attachment.
+ * - delay: Days to pay.
+ */
+#}
+<p>{{ 'Your order #@number is confirmed. Here is its invoice: pay it with the QR code, from your banking app.'|t({'@number': order.getOrderNumber()}, {'context': 'QR-bill'}) }}</p>
+{% if delay %}
+  <p>{{ 'Days to pay: @count'|t({'@count': delay}, {'context': 'QR-bill'}) }}</p>
+{% endif %}
+<p><a href="{{ url }}">{{ 'Download the invoice (PDF)'|t({}, {'context': 'QR-bill'}) }}</a></p>
