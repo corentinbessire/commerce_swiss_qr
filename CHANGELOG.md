@@ -4,6 +4,13 @@ All notable changes to this module. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow
 [Semantic Versioning](https://semver.org/).
 
+## Unreleased
+
+### Changed
+
+- The button that marks the money as arrived says "Confirm payment" instead of
+  "Receive".
+
 ## 0.1.0 - 2026-12-14
 
 ### Added

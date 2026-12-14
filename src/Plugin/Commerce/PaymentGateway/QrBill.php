@@ -19,8 +19,8 @@ use Symfony\Component\DependencyInjection\ContainerInterface;
 /**
  * Swiss QR-bill: Commerce's manual payment with an invoice in PDF.
  *
- * The payment is pending from the order on; the shop uses Commerce's
- * "Receive" operation once the money has arrived.
+ * The payment is pending from the order on; the shop confirms it once the
+ * money has arrived.
  */
 #[CommercePaymentGateway(
   id: 'commerce_swiss_qr',
@@ -173,6 +173,19 @@ final class QrBill extends Manual implements QrBillInterface {
       $payment->setRemoteId($this->referenceGenerator->generate($this->getIban(), $this->getReferencePrefix(), (string) $payment->getOrderId()));
     }
     parent::createPayment($payment, $received);
+  }
+
+  /**
+   * {@inheritdoc}
+   *
+   * Commerce calls it "Receive", which does not say that the shop confirms
+   * something.
+   */
+  public function buildPaymentOperations(PaymentInterface $payment) {
+    $operations = parent::buildPaymentOperations($payment);
+    $title = $this->t('Confirm payment', [], ['context' => 'QR-bill']);
+    $operations['receive'] = ['title' => $title, 'page_title' => $title] + $operations['receive'];
+    return $operations;
   }
 
   /**
