@@ -19,6 +19,7 @@ use Drupal\commerce_swiss_qr\Invoice\Invoice;
 use Drupal\commerce_swiss_qr\Invoice\InvoiceLine;
 use Drupal\commerce_swiss_qr\InvoiceDeskInterface;
 use Drupal\commerce_swiss_qr\Plugin\Commerce\PaymentGateway\QrBillInterface;
+use Drupal\Core\DependencyInjection\ContainerBuilder;
 use Drupal\Core\Form\FormState;
 use Drupal\Core\StringTranslation\PluralTranslatableMarkup;
 use Drupal\Core\StringTranslation\TranslatableMarkup;
@@ -178,6 +179,16 @@ final class QrBillTest extends OrderKernelTestBase {
   }
 
   /**
+   * Installs the translation modules of core.
+   */
+  private function installTranslation(): void {
+    $this->container->get('module_installer')->install(['language', 'locale']);
+    $container = \Drupal::getContainer();
+    $this->assertInstanceOf(ContainerBuilder::class, $container);
+    $this->container = $container;
+  }
+
+  /**
    * The invoice service.
    */
   private function desk(): InvoiceDeskInterface {
@@ -217,8 +228,7 @@ final class QrBillTest extends OrderKernelTestBase {
   public function testInvoice(string $iban, string $langcode): void {
     $order = $this->order(['iban' => $iban]);
     if ($langcode !== 'en') {
-      $this->container->get('module_installer')->install(['language', 'locale']);
-      $this->container = \Drupal::getContainer();
+      $this->installTranslation();
       ConfigurableLanguage::createFromLangcode($langcode)->save();
       $this->config('system.site')->set('default_langcode', $langcode)->save();
     }
@@ -414,8 +424,7 @@ final class QrBillTest extends OrderKernelTestBase {
    * The interface in French.
    */
   public function testFrench(): void {
-    $this->container->get('module_installer')->install(['language', 'locale']);
-    $this->container = \Drupal::getContainer();
+    $this->installTranslation();
     ConfigurableLanguage::createFromLangcode('fr')->save();
     $file = $this->container->get('extension.list.module')->getPath('commerce_swiss_qr') . '/translations/fr.po';
     $report = Gettext::fileToDatabase((object) ['uri' => $file, 'langcode' => 'fr'], [
