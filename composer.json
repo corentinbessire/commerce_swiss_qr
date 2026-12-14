@@ -1,0 +1,20 @@
+{
+    "name": "drupal/commerce_swiss_qr",
+    "description": "Swiss QR-bill for Drupal Commerce: an invoice in PDF with the QR payment part, as a payment method.",
+    "type": "drupal-module",
+    "keywords": ["Drupal", "Commerce", "Switzerland", "QR-bill", "invoice"],
+    "license": "GPL-2.0-or-later",
+    "authors": [
+        {
+            "name": "Corentin Bessire",
+            "homepage": "https://github.com/corentinbessire"
+        }
+    ],
+    "require": {
+        "php": ">=8.3",
+        "drupal/commerce": "^3.2",
+        "drupal/core": "^11.3",
+        "sprain/swiss-qr-bill": "^5.5",
+        "tecnickcom/tcpdf": "^7.0"
+    }
+}

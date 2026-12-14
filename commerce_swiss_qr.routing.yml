@@ -1,0 +1,26 @@
+commerce_swiss_qr.download:
+  path: '/qr-bill/{commerce_order}/{token}'
+  defaults:
+    _controller: 'Drupal\commerce_swiss_qr\Controller\InvoiceController::download'
+  requirements:
+    _custom_access: 'Drupal\commerce_swiss_qr\Controller\InvoiceController::downloadAccess'
+    commerce_order: \d+
+  options:
+    no_cache: true
+    parameters:
+      commerce_order:
+        type: 'entity:commerce_order'
+
+commerce_swiss_qr.admin_download:
+  path: '/admin/commerce/orders/{commerce_order}/qr-bill'
+  defaults:
+    _controller: 'Drupal\commerce_swiss_qr\Controller\InvoiceController::preview'
+  requirements:
+    _entity_access: 'commerce_order.update'
+    _custom_access: 'Drupal\commerce_swiss_qr\Controller\InvoiceController::previewAccess'
+    commerce_order: \d+
+  options:
+    no_cache: true
+    parameters:
+      commerce_order:
+        type: 'entity:commerce_order'

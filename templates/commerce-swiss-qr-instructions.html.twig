@@ -1,0 +1,19 @@
+{#
+/**
+ * @file
+ * The QR-bill on the last page of checkout.
+ *
+ * Available variables:
+ * - instructions: The text of the payment gateway, if any.
+ * - available: Whether the invoice can be downloaded now.
+ * - url: The download link.
+ * - delay: Days to pay.
+ */
+#}
+{{ instructions }}
+{% if available %}
+  <p>{{ 'Pay the invoice with the QR code, from your banking app.'|t({}, {'context': 'QR-bill'}) }}</p>
+  <p><a href="{{ url }}" class="button" type="application/pdf">{{ 'Download the invoice (PDF)'|t({}, {'context': 'QR-bill'}) }}</a></p>
+{% else %}
+  <p>{{ 'You will receive the invoice, with its QR code, by e-mail once your order is confirmed. There is nothing to pay before then.'|t({}, {'context': 'QR-bill'}) }}</p>
+{% endif %}

@@ -1,0 +1,163 @@
+# French translation of the commerce_swiss_qr module: interface strings (with their
+# context) and configuration strings (without).
+#
+# Imported by Locale through the "interface translation server pattern" in
+# commerce_swiss_qr.info.yml, on `drush locale:check && drush locale:update`.
+msgid ""
+msgstr ""
+"Project-Id-Version: commerce_swiss_qr\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n>1);\n"
+"Language: fr\n"
+
+msgctxt "QR-bill"
+msgid "Swiss QR-bill"
+msgstr "QR-facture"
+
+msgctxt "QR-bill"
+msgid "Invoice (QR-bill)"
+msgstr "Facture (QR-facture)"
+
+msgctxt "QR-bill"
+msgid "N/A"
+msgstr "Sans objet"
+
+msgctxt "QR-bill"
+msgid "IBAN or QR-IBAN"
+msgstr "IBAN ou QR-IBAN"
+
+msgctxt "QR-bill"
+msgid "The account customers pay into, in Switzerland or Liechtenstein. Its holder is the store: check the name and address of the store too."
+msgstr "Le compte sur lequel les clients paient, en Suisse ou au Liechtenstein. Son titulaire est la boutique : vérifiez aussi le nom et l'adresse de la boutique."
+
+msgctxt "QR-bill"
+msgid "VAT number"
+msgstr "Numéro de TVA"
+
+msgctxt "QR-bill"
+msgid "Printed on the invoice. Leave empty without VAT."
+msgstr "Imprimé sur la facture. Laissez vide sans TVA."
+
+msgctxt "QR-bill"
+msgid "Days to pay"
+msgstr "Délai de paiement en jours"
+
+msgctxt "QR-bill"
+msgid "When the invoice is issued"
+msgstr "Envoi de la facture"
+
+msgctxt "QR-bill"
+msgid "When you have validated the order"
+msgstr "Quand vous avez validé la commande"
+
+msgctxt "QR-bill"
+msgid "As soon as the order is placed"
+msgstr "Dès que la commande est passée"
+
+msgctxt "QR-bill"
+msgid "Orders that need no validation are invoiced at once in both cases."
+msgstr "Une commande sans validation est facturée tout de suite dans les deux cas."
+
+msgctxt "QR-bill"
+msgid "This is not a valid IBAN of Switzerland or Liechtenstein."
+msgstr "Ce n'est pas un IBAN valable de Suisse ou du Liechtenstein."
+
+msgctxt "QR-bill"
+msgid "invoice"
+msgstr "facture"
+
+msgctxt "QR-bill"
+msgid "Invoice"
+msgstr "Facture"
+
+msgctxt "QR-bill"
+msgid "No."
+msgstr "N°"
+
+msgctxt "QR-bill"
+msgid "Description"
+msgstr "Désignation"
+
+msgctxt "QR-bill"
+msgid "Quantity"
+msgstr "Quantité"
+
+msgctxt "QR-bill"
+msgid "Unit price"
+msgstr "Prix unitaire"
+
+msgctxt "QR-bill"
+msgid "Amount"
+msgstr "Montant"
+
+msgctxt "QR-bill"
+msgid "Total"
+msgstr "Total"
+
+msgctxt "QR-bill"
+msgid "Left to pay"
+msgstr "Reste à payer"
+
+msgctxt "QR-bill"
+msgid "* Included in the total."
+msgstr "* Compris dans le total."
+
+msgctxt "QR-bill"
+msgid "Paid, thank you."
+msgstr "Payé, merci."
+
+msgctxt "QR-bill"
+msgid "Payable within one day."
+msgid_plural "Payable within @count days."
+msgstr[0] "Payable sous un jour."
+msgstr[1] "Payable dans les @count jours."
+
+msgctxt "QR-bill"
+msgid "Invoice (PDF)"
+msgstr "Facture (PDF)"
+
+msgctxt "QR-bill"
+msgid "Pay the invoice with the QR code, from your banking app."
+msgstr "Payez la facture avec le code QR, depuis votre application bancaire."
+
+msgctxt "QR-bill"
+msgid "Download the invoice (PDF)"
+msgstr "Télécharger la facture (PDF)"
+
+msgctxt "QR-bill"
+msgid "You will receive the invoice, with its QR code, by e-mail once your order is confirmed. There is nothing to pay before then."
+msgstr "Vous recevrez la facture et son code QR par e-mail dès que la commande sera confirmée. Il n'y a rien à payer d'ici là."
+
+msgctxt "QR-bill"
+msgid "Send the invoice by e-mail when the order is validated"
+msgstr "Envoyer la facture par e-mail quand la commande est validée"
+
+msgctxt "QR-bill"
+msgid "For orders that wait for your validation. Untick it when your shop already sends an e-mail at that moment: the invoice is attached to it."
+msgstr "Pour les commandes qui attendent votre validation. Décochez si votre boutique envoie déjà un e-mail à ce moment-là : la facture y est jointe."
+
+msgctxt "QR-bill"
+msgid "Start of the payment reference"
+msgstr "Début de la référence de paiement"
+
+msgctxt "QR-bill"
+msgid "Optional. It keeps the references of this shop apart from other invoices paid into the same account. Some banks give you a customer number to use here. Digits only with a QR-IBAN, 11 at most; up to 10 letters and digits with an IBAN."
+msgstr "Facultatif. Distingue les références de cette boutique des autres factures payées sur le même compte. Certaines banques vous donnent un numéro de client à indiquer ici. Avec un QR-IBAN, 11 chiffres au maximum ; avec un IBAN, jusqu'à 10 lettres et chiffres."
+
+msgctxt "QR-bill"
+msgid "The start of the reference takes up to 11 digits with a QR-IBAN, up to 10 letters and digits with an IBAN."
+msgstr "Le début de la référence compte 11 chiffres au maximum avec un QR-IBAN, 10 lettres et chiffres au maximum avec un IBAN."
+
+msgctxt "QR-bill"
+msgid "Invoice for order #@number"
+msgstr "Facture de la commande n° @number"
+
+msgctxt "QR-bill"
+msgid "Your order #@number is confirmed. Here is its invoice: pay it with the QR code, from your banking app."
+msgstr "Votre commande n° @number est confirmée. Voici sa facture : payez-la avec le code QR, depuis votre application bancaire."
+
+msgctxt "QR-bill"
+msgid "Days to pay: @count"
+msgstr "Délai de paiement en jours : @count"

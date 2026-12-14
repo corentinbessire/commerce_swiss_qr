@@ -1,0 +1,10 @@
+name: 'Commerce Swiss QR'
+type: module
+description: 'Payment by Swiss QR-bill: an invoice in PDF with the QR payment part, sent by e-mail and downloadable, paid by bank transfer and marked as received by the shop.'
+package: 'Commerce (contrib)'
+core_version_requirement: ^11.3
+dependencies:
+  - commerce:commerce_order
+  - commerce:commerce_payment
+'interface translation project': commerce_swiss_qr
+'interface translation server pattern': modules/contrib/commerce_swiss_qr/translations/%language.po

@@ -1,0 +1,11 @@
+# Run from the root of a Drupal site that has this module installed, so
+# phpstan-drupal finds Drupal: see tests/ci.sh.
+parameters:
+  level: 5
+  # Commerce documents getStore() as never NULL; a site without a store
+  # returns NULL.
+  treatPhpDocTypesAsCertain: false
+  paths:
+    - .
+  excludePaths:
+    - vendor (?)
