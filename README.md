@@ -48,7 +48,7 @@ The module is not on Drupal.org yet. Add its repository first:
 
 ```bash
 composer config repositories.commerce_swiss_qr vcs https://github.com/corentinbessire/commerce_swiss_qr
-composer require drupal/commerce_swiss_qr
+composer require drupal/commerce_swiss_qr:^0.1
 drush pm:install commerce_swiss_qr
 ```
 
