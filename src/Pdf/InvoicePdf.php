@@ -6,6 +6,7 @@ namespace Drupal\commerce_swiss_qr\Pdf;
 
 use CommerceGuys\Intl\Formatter\CurrencyFormatterInterface;
 use Drupal\commerce_price\Price;
+use Drupal\Component\Transliteration\TransliterationInterface;
 use Drupal\Core\Datetime\DateFormatterInterface;
 use Drupal\Core\StringTranslation\StringTranslationTrait;
 use Drupal\Core\StringTranslation\TranslationInterface;
@@ -18,11 +19,16 @@ use Sprain\SwissQrBill\DataGroup\Element\PaymentAmountInformation;
 use Sprain\SwissQrBill\DataGroup\Element\PaymentReference;
 use Sprain\SwissQrBill\DataGroup\Element\StructuredAddress;
 use Sprain\SwissQrBill\PaymentPart\Output\DisplayOptions;
-use Sprain\SwissQrBill\PaymentPart\Output\TcPdfOutput\TcPdfOutput;
+use Sprain\SwissQrBill\PaymentPart\Output\FpdfOutput\FpdfOutput;
 use Sprain\SwissQrBill\QrBill;
+use Sprain\SwissQrBill\QrCode\QrCode;
 
 /**
- * Draws the invoice with TCPDF. Units are millimetres.
+ * Draws the invoice with FPDF. Units are millimetres.
+ *
+ * The text is set in Helvetica, which the style guide of the QR-bill allows and
+ * every PDF reader has: no font to install. It covers the Windows-1252
+ * characters only, see ::printable().
  */
 final class InvoicePdf implements InvoicePdfInterface {
 
@@ -33,7 +39,7 @@ final class InvoicePdf implements InvoicePdfInterface {
    */
   private const PAYMENT_PART_TOP = 192.0;
 
-  private const FONT = 'liberationsans';
+  private const FONT = 'Helvetica';
   private const LEFT = 20.0;
   private const RIGHT = 190.0;
   private const INK = [26, 26, 26];
@@ -48,6 +54,7 @@ final class InvoicePdf implements InvoicePdfInterface {
   public function __construct(
     private readonly CurrencyFormatterInterface $currencyFormatter,
     private readonly DateFormatterInterface $dateFormatter,
+    private readonly TransliterationInterface $transliteration,
     TranslationInterface $stringTranslation,
   ) {
     $this->setStringTranslation($stringTranslation);
@@ -66,13 +73,11 @@ final class InvoicePdf implements InvoicePdfInterface {
    */
   public function render(Invoice $invoice): string {
     $qrBill = $invoice->due->isPositive() ? $this->qrBill($invoice) : NULL;
-    $pdf = $this->document();
-    $pdf->setPrintHeader(FALSE);
-    $pdf->setPrintFooter(FALSE);
+    $pdf = new InvoiceDocument('P', 'mm', 'A4');
     $pdf->SetMargins(self::LEFT, 20, 20);
     $pdf->SetAutoPageBreak(FALSE);
-    $pdf->SetTitle($this->label('Invoice') . ' ' . $invoice->number);
-    $pdf->SetAuthor($invoice->creditor->name);
+    $pdf->SetTitle($this->label('Invoice') . ' ' . $invoice->number, TRUE);
+    $pdf->SetAuthor($invoice->creditor->name, TRUE);
     $pdf->AddPage();
 
     $this->header($pdf, $invoice);
@@ -83,15 +88,12 @@ final class InvoicePdf implements InvoicePdfInterface {
       if ($pdf->GetY() > self::PAYMENT_PART_TOP - 6) {
         $pdf->AddPage();
       }
-      // The output sets no colour of its own; the style guide wants black.
-      $pdf->SetTextColor(0, 0, 0);
-      $pdf->SetDrawColor(0, 0, 0);
       $language = in_array($invoice->langcode, self::LANGUAGES, TRUE) ? $invoice->langcode : 'en';
-      $output = new TcPdfOutput($qrBill, $language, $pdf);
+      $output = new FpdfOutput($qrBill, $language, $pdf);
       $output->setDisplayOptions((new DisplayOptions())->setDisplayScissors(TRUE));
       $output->getPaymentPart();
     }
-    return (string) $pdf->Output('', 'S');
+    return (string) $pdf->Output('S');
   }
 
   /**
@@ -108,7 +110,9 @@ final class InvoicePdf implements InvoicePdfInterface {
       round((float) $invoice->due->getNumber(), 2),
     ));
     $qrBill->setPaymentReference($this->reference($invoice, $account));
-    $qrBill->setAdditionalInformation(AdditionalInformation::create($this->label('Invoice') . ' ' . $invoice->number));
+    $qrBill->setAdditionalInformation(AdditionalInformation::create(
+      $this->scannable($this->label('Invoice') . ' ' . $invoice->number),
+    ));
     if ($invoice->debtor) {
       // Too long for the standard: left blank for the payer to fill in.
       $debtor = $this->structuredAddress($invoice->debtor);
@@ -124,20 +128,6 @@ final class InvoicePdf implements InvoicePdfInterface {
       throw new InvoiceException('Invalid QR-bill data: ' . implode('; ', $messages));
     }
     return $qrBill;
-  }
-
-  /**
-   * Creates an empty A4 document.
-   *
-   * @return \Drupal\commerce_swiss_qr\Pdf\UnicodeTcpdf
-   *   The document.
-   */
-  private function document(): UnicodeTcpdf {
-    // TCPDF reads its font path when its class is loaded: set it first.
-    if (!defined('K_PATH_FONTS')) {
-      define('K_PATH_FONTS', dirname(__DIR__, 2) . '/fonts/');
-    }
-    return new UnicodeTcpdf('P', 'mm', 'A4', TRUE, 'UTF-8');
   }
 
   /**
@@ -163,6 +153,8 @@ final class InvoicePdf implements InvoicePdfInterface {
   /**
    * Converts an address to the QR-bill's structured form.
    *
+   * The QR code must say what is printed beside it: both get the same text.
+   *
    * @param \Drupal\commerce_swiss_qr\Invoice\Address $address
    *   The address.
    *
@@ -171,11 +163,11 @@ final class InvoicePdf implements InvoicePdfInterface {
    */
   private function structuredAddress(Address $address): StructuredAddress {
     return StructuredAddress::createWithStreet(
-      $address->name,
-      $address->street ?: NULL,
+      $this->scannable($address->name),
+      $this->scannable($address->street) ?: NULL,
       NULL,
       $address->postalCode,
-      $address->city,
+      $this->scannable($address->city),
       $address->country,
     );
   }
@@ -183,12 +175,12 @@ final class InvoicePdf implements InvoicePdfInterface {
   /**
    * The creditor on the left; title, number and date on the right.
    *
-   * @param \Drupal\commerce_swiss_qr\Pdf\UnicodeTcpdf $pdf
+   * @param \Drupal\commerce_swiss_qr\Pdf\InvoiceDocument $pdf
    *   The document.
    * @param \Drupal\commerce_swiss_qr\Invoice\Invoice $invoice
    *   The invoice.
    */
-  private function header(UnicodeTcpdf $pdf, Invoice $invoice): void {
+  private function header(InvoiceDocument $pdf, Invoice $invoice): void {
     $this->text($pdf, self::LEFT, 20, 100, $invoice->creditor->name, 14, 'B');
     $y = 27.5;
     $lines = $invoice->creditor->lines();
@@ -208,12 +200,12 @@ final class InvoicePdf implements InvoicePdfInterface {
   /**
    * The customer and the subject line.
    *
-   * @param \Drupal\commerce_swiss_qr\Pdf\UnicodeTcpdf $pdf
+   * @param \Drupal\commerce_swiss_qr\Pdf\InvoiceDocument $pdf
    *   The document.
    * @param \Drupal\commerce_swiss_qr\Invoice\Invoice $invoice
    *   The invoice.
    */
-  private function debtor(UnicodeTcpdf $pdf, Invoice $invoice): void {
+  private function debtor(InvoiceDocument $pdf, Invoice $invoice): void {
     $y = $pdf->GetY();
     if ($invoice->debtor) {
       $this->text($pdf, self::LEFT, $y, 120, $invoice->debtor->name, 10, 'B');
@@ -234,12 +226,12 @@ final class InvoicePdf implements InvoicePdfInterface {
   /**
    * The lines, the adjustments, the total and the terms.
    *
-   * @param \Drupal\commerce_swiss_qr\Pdf\UnicodeTcpdf $pdf
+   * @param \Drupal\commerce_swiss_qr\Pdf\InvoiceDocument $pdf
    *   The document.
    * @param \Drupal\commerce_swiss_qr\Invoice\Invoice $invoice
    *   The invoice.
    */
-  private function lines(UnicodeTcpdf $pdf, Invoice $invoice): void {
+  private function lines(InvoiceDocument $pdf, Invoice $invoice): void {
     $y = $this->linesHeader($pdf, $pdf->GetY());
     foreach ($invoice->lines as $line) {
       $height = $line->detail === '' ? 7.0 : 11.0;
@@ -307,7 +299,7 @@ final class InvoicePdf implements InvoicePdfInterface {
   /**
    * The header row of the lines table.
    *
-   * @param \Drupal\commerce_swiss_qr\Pdf\UnicodeTcpdf $pdf
+   * @param \Drupal\commerce_swiss_qr\Pdf\InvoiceDocument $pdf
    *   The document.
    * @param float $y
    *   Where to draw it.
@@ -315,7 +307,7 @@ final class InvoicePdf implements InvoicePdfInterface {
    * @return float
    *   Where the first line goes.
    */
-  private function linesHeader(UnicodeTcpdf $pdf, float $y): float {
+  private function linesHeader(InvoiceDocument $pdf, float $y): float {
     $this->text($pdf, self::LEFT, $y, 76, $this->label('Description'), 8, 'B');
     $this->text($pdf, 96, $y, 36, $this->label('Quantity'), 8, 'B', self::INK, 'R');
     $this->text($pdf, 132, $y, 28, $this->label('Unit price'), 8, 'B', self::INK, 'R');
@@ -327,7 +319,7 @@ final class InvoicePdf implements InvoicePdfInterface {
   /**
    * Prints one line of text.
    *
-   * @param \Drupal\commerce_swiss_qr\Pdf\UnicodeTcpdf $pdf
+   * @param \Drupal\commerce_swiss_qr\Pdf\InvoiceDocument $pdf
    *   The document.
    * @param float $x
    *   Left edge.
@@ -346,23 +338,84 @@ final class InvoicePdf implements InvoicePdfInterface {
    * @param string $align
    *   'L' or 'R'.
    */
-  private function text(UnicodeTcpdf $pdf, float $x, float $y, float $width, string $text, float $size, string $style = '', array $colour = self::INK, string $align = 'L'): void {
+  private function text(InvoiceDocument $pdf, float $x, float $y, float $width, string $text, float $size, string $style = '', array $colour = self::INK, string $align = 'L'): void {
     $pdf->SetFont(self::FONT, $style, $size);
     $pdf->SetTextColor(...$colour);
+    // One byte per character from here on.
+    $text = $this->encode($this->printable($text));
+    $ellipsis = $this->encode('…');
     if ($pdf->GetStringWidth($text) > $width - 2) {
-      while (mb_strlen($text) > 1 && $pdf->GetStringWidth($text . '…') > $width - 2) {
-        $text = mb_substr($text, 0, -1);
+      while (strlen($text) > 1 && $pdf->GetStringWidth($text . $ellipsis) > $width - 2) {
+        $text = substr($text, 0, -1);
       }
-      $text = rtrim($text) . '…';
+      $text = rtrim($text) . $ellipsis;
     }
     $pdf->SetXY($x, $y);
     $pdf->Cell($width, $size * 0.45, $text, 0, 0, $align);
   }
 
   /**
+   * Replaces the characters Helvetica does not have by the closest ones.
+   *
+   * French, German and Italian are kept as they are. "Petrović" becomes
+   * "Petrovic", where FPDF would print "Petrovi?".
+   *
+   * @param string $text
+   *   The text.
+   *
+   * @return string
+   *   The text in UTF-8, with Windows-1252 characters only.
+   */
+  private function printable(string $text): string {
+    $text = \Normalizer::normalize($text) ?: $text;
+    // The narrow spaces and the minus sign of formatted amounts.
+    $text = strtr($text, ["\u{202F}" => "\u{A0}", "\u{2009}" => "\u{A0}", "\u{2212}" => '-']);
+    return (string) preg_replace_callback(
+      '/[^\x00-\x7F]/u',
+      fn (array $match): string => mb_convert_encoding($this->encode($match[0]), 'UTF-8', 'Windows-1252') === $match[0]
+        ? $match[0]
+        : $this->transliteration->transliterate($match[0]),
+      $text,
+    );
+  }
+
+  /**
+   * Also replaces the characters the QR-bill standard does not allow.
+   *
+   * The library drops them from the QR code, but prints them. With this,
+   * "l’Œuvre" is "l'Œuvre" in both places.
+   *
+   * @param string $text
+   *   The text.
+   *
+   * @return string
+   *   The text for the payment part, in UTF-8.
+   */
+  private function scannable(string $text): string {
+    return (string) preg_replace_callback(
+      '/[^' . QrCode::SUPPORTED_CHARACTERS . ']/u',
+      fn (array $match): string => $this->transliteration->transliterate($match[0]),
+      $this->printable($text),
+    );
+  }
+
+  /**
+   * Encodes a text the way FPDF expects it.
+   *
+   * @param string $text
+   *   The text in UTF-8.
+   *
+   * @return string
+   *   The text in Windows-1252.
+   */
+  private function encode(string $text): string {
+    return (string) mb_convert_encoding($text, 'Windows-1252', 'UTF-8');
+  }
+
+  /**
    * Draws a horizontal rule across the text width.
    *
-   * @param \Drupal\commerce_swiss_qr\Pdf\UnicodeTcpdf $pdf
+   * @param \Drupal\commerce_swiss_qr\Pdf\InvoiceDocument $pdf
    *   The document.
    * @param float $y
    *   Where.
@@ -371,7 +424,7 @@ final class InvoicePdf implements InvoicePdfInterface {
    * @param array{int, int, int} $colour
    *   RGB colour.
    */
-  private function rule(UnicodeTcpdf $pdf, float $y, float $weight, array $colour): void {
+  private function rule(InvoiceDocument $pdf, float $y, float $weight, array $colour): void {
     $pdf->SetLineWidth($weight);
     $pdf->SetDrawColor(...$colour);
     $pdf->Line(self::LEFT, $y, self::RIGHT, $y);

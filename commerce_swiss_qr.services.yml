@@ -8,6 +8,7 @@ services:
     class: Drupal\commerce_swiss_qr\Pdf\InvoicePdf
     arguments:
       $currencyFormatter: '@commerce_price.currency_formatter'
+      $transliteration: '@transliteration'
   Drupal\commerce_swiss_qr\Pdf\InvoicePdfInterface: '@commerce_swiss_qr.invoice_pdf'
   commerce_swiss_qr.desk:
     class: Drupal\commerce_swiss_qr\InvoiceDesk

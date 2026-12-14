@@ -257,6 +257,34 @@ final class QrBillTest extends OrderKernelTestBase {
   }
 
   /**
+   * Letters Helvetica does not have are replaced, in print and in the QR code.
+   */
+  public function testLettersOutsideHelvetica(): void {
+    $order = $this->order();
+    $order->getBillingProfile()?->set('address', [
+      'country_code' => 'CH',
+      'given_name' => 'Đorđe Łukasz',
+      'family_name' => 'Petrović-Müller',
+      'address_line1' => 'Rue de l’Œuvre 1',
+      'postal_code' => '1400',
+      'locality' => 'Yverdon-les-Bains',
+    ])->save();
+    $invoice = $this->invoice($order);
+    $this->assertSame('Đorđe Łukasz Petrović-Müller', $invoice->debtor?->name);
+    $pdf = $this->container->get('commerce_swiss_qr.invoice_pdf');
+    $debtor = $pdf->qrBill($invoice)->getUltimateDebtor();
+    $this->assertSame('Dorde Lukasz Petrovic-Müller', $debtor?->getName());
+    $this->assertStringContainsString("Rue de l'Œuvre 1", (string) $debtor->getFullAddress());
+
+    $content = $pdf->render($invoice);
+    preg_match_all('/stream\n(.*?)\nendstream/s', $content, $streams);
+    $text = implode('', array_map(fn (string $stream): string => (string) @gzuncompress($stream), $streams[1]));
+    $expected = mb_convert_encoding('(Dorde Lukasz Petrovic-Müller)', 'Windows-1252', 'UTF-8');
+    // The address on the invoice, the receipt and the payment part.
+    $this->assertSame(3, substr_count($text, $expected));
+  }
+
+  /**
    * The payment keeps the reference printed in the QR code.
    */
   #[DataProvider('references')]

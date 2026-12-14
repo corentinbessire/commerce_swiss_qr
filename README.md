@@ -25,12 +25,17 @@ Liechtenstein.
 It does not read bank files or match payments by itself. The invoice number is
 the order number, and the PDF is made again at each download.
 
+The PDF uses Helvetica, which every PDF reader has, so there is no font to
+install. Helvetica covers the languages of Western Europe. Other letters are
+replaced by the closest ones, on the invoice and in the QR code: "Petrović" is
+printed "Petrovic".
+
 ## Requirements
 
 - Drupal 11.3 or later, PHP 8.3 or later
 - [Drupal Commerce](https://www.drupal.org/project/commerce) 3: Order and
   Payment
-- `sprain/swiss-qr-bill` and `tecnickcom/tcpdf`, installed by Composer
+- `sprain/swiss-qr-bill` and `fpdf/fpdf`, installed by Composer
 
 To attach the PDF to e-mails, the site needs a mailer that sends attachments,
 such as [Symfony Mailer Lite](https://www.drupal.org/project/symfony_mailer_lite).
@@ -88,5 +93,4 @@ web/modules/contrib/commerce_swiss_qr/tests/ci.sh . all
 
 ## Licence
 
-GPL-2.0-or-later. The fonts in `fonts/` keep their own licences, beside them:
-Liberation Sans (SIL Open Font License 1.1) and two symbols of DejaVu Sans.
+GPL-2.0-or-later.

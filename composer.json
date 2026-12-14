@@ -14,7 +14,7 @@
         "php": ">=8.3",
         "drupal/commerce": "^3.2",
         "drupal/core": "^11.3",
-        "sprain/swiss-qr-bill": "^5.5",
-        "tecnickcom/tcpdf": "^7.0"
+        "fpdf/fpdf": "^1.90",
+        "sprain/swiss-qr-bill": "^5.5"
     }
 }
